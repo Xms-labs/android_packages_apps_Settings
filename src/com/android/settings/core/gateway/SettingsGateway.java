@@ -112,6 +112,7 @@ import com.android.settings.deviceinfo.PublicVolumeSettings;
 import com.android.settings.deviceinfo.StorageDashboardFragment;
 import com.android.settings.deviceinfo.aboutphone.MyDeviceInfoFragment;
 import com.android.settings.deviceinfo.batteryinfo.BatteryInfoFragment;
+import com.android.settings.deviceinfo.firmwareversion.FirmwareInfoFragment;
 import com.android.settings.deviceinfo.firmwareversion.FirmwareVersionSettings;
 import com.android.settings.deviceinfo.legal.ModuleLicensesDashboard;
 import com.android.settings.display.AutoBrightnessSettings;
@@ -309,6 +310,7 @@ public class SettingsGateway {
         ModuleLicensesDashboard.class.getName(),
         ManageApplications.class.getName(),
         AppStorageSettings.class.getName(),
+        FirmwareInfoFragment.class.getName(),
         FirmwareVersionSettings.class.getName(),
         ProcessStatsUi.class.getName(),
         NotificationStation.class.getName(),

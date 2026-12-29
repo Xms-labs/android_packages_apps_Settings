@@ -846,4 +846,11 @@
     <string name="user_select_spoofing_profile_title">Select spoofing profile</string>
     <string name="user_selectable_app_spoofing_summary">Spoof device properties for specific apps and games</string>
     <string name="user_selectable_app_spoofing_title">App and game spoofing</string>
+
+    <!-- Firmware information -->
+    <string name="firmware_info_title">Firmware Information</string>
+    <string name="firmware_info_general_header">General firmware</string>
+    <string name="firmware_info_more_header">More info</string>
+    <string name="firmware_info_full_overview">Full overview</string>
+    <string name="firmware_info_pixelos_version">PixelOS version</string>
 </resources>
