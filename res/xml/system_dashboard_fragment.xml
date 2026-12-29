@@ -194,7 +194,7 @@
             android:title="@string/spoofing_title"
             android:summary="@string/spoofing_summary"
             android:icon="@drawable/ic_settings_spoofing"
-            android:fragment="com.android.settings.system.spoof.SpoofingSettings"/>
+            android:fragment="com.android.settings.system.spoofing.Spoofing"/>
 
     </PreferenceCategory>
 

@@ -233,6 +233,15 @@ import com.android.settings.support.SupportDashboardActivity;
 import com.android.settings.system.ResetDashboardFragment;
 import com.android.settings.system.ShadePanelsFragment;
 import com.android.settings.system.SystemDashboardFragment;
+import com.android.settings.system.spoofing.HideAppListSettings;
+import com.android.settings.system.spoofing.IsolationPolicySettings;
+import com.android.settings.system.spoofing.PixelPropsSettings;
+import com.android.settings.system.spoofing.PlayIntegrityFix;
+import com.android.settings.system.spoofing.PlayStoreDetachSettings;
+import com.android.settings.system.spoofing.Spoofing;
+import com.android.settings.system.spoofing.TrickyStore;
+import com.android.settings.system.spoofing.TrickyStoreAppSettings;
+import com.android.settings.system.spoofing.UserSelectedAppSpoofSettings;
 import com.android.settings.tts.TextToSpeechSettings;
 import com.android.settings.users.UserSettings;
 import com.android.settings.vpn2.VpnSettings;
@@ -409,6 +418,15 @@ public class SettingsGateway {
         AutomaticStorageManagerSettings.class.getName(),
         StorageDashboardFragment.class.getName(),
         SystemDashboardFragment.class.getName(),
+        Spoofing.class.getName(),
+        TrickyStore.class.getName(),
+        TrickyStoreAppSettings.class.getName(),
+        PlayIntegrityFix.class.getName(),
+        HideAppListSettings.class.getName(),
+        PlayStoreDetachSettings.class.getName(),
+        IsolationPolicySettings.class.getName(),
+        PixelPropsSettings.class.getName(),
+        UserSelectedAppSpoofSettings.class.getName(),
         NetworkDashboardFragment.class.getName(),
         ConnectedDeviceDashboardFragment.class.getName(),
         UsbDetailsFragment.class.getName(),
