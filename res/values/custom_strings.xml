@@ -853,4 +853,8 @@
     <string name="firmware_info_more_header">More info</string>
     <string name="firmware_info_full_overview">Full overview</string>
     <string name="firmware_info_pixelos_version">PixelOS version</string>
+
+    <!-- Dual-band Wi-Fi acceleration -->
+    <string name="wifi_multi_internet_title">Dual-band Wi-Fi acceleration</string>
+    <string name="wifi_multi_internet_summary">Connect to 2.4 GHz and 5 GHz bands simultaneously when supported by your router</string>
 </resources>

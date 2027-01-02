@@ -46,6 +46,12 @@
         android:summary="@string/wifi_cellular_data_fallback_summary"
         settings:controller="com.android.settings.wifi.CellularFallbackPreferenceController" />
 
+    <SwitchPreferenceCompat
+        android:key="wifi_multi_internet"
+        android:title="@string/wifi_multi_internet_title"
+        android:summary="@string/wifi_multi_internet_summary"
+        settings:controller="com.android.settings.wifi.WifiMultiInternetPreferenceController" />
+
     <Preference
         android:key="install_credentials"
         android:title="@string/wifi_install_credentials"/>
