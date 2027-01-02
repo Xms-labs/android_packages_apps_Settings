@@ -157,10 +157,11 @@ class TrickyStore : SettingsPreferenceFragment() {
         private const val SAFETY_CORE_PACKAGE        = "com.google.android.safetycore"
         private const val VELVET_PACKAGE             = "com.google.android.googlequicksearchbox"
 
+        private const val KEYBOX_URL_KEY     = "spoof_trickystore_keybox_url"
         private const val REVOCATION_URL     =
             "https://android.googleapis.com/attestation/status?encrypted=0"
         private const val OFFICIAL_KEYBOX_URL =
-            "https://gitea.com/Evolution-X/keybox/raw/branch/main/keybox.xml"
+            "https://gitea.com/Synkaeon/keybox/raw/branch/main/keybox.xml"
 
         /** Warn user when the leaf cert expires within this window. */
         private val EXPIRY_WARN_MS = TimeUnit.DAYS.toMillis(7)
@@ -445,6 +446,32 @@ class TrickyStore : SettingsPreferenceFragment() {
 
         override fun onEditPatch() = showPatchDateDialog()
 
+        override fun onEditKeyboxEndpoint() {
+            val current = Settings.Secure.getString(
+                requireContext().contentResolver, KEYBOX_URL_KEY)?.trim().orEmpty()
+            ui.dialog = TsDialog.KeyboxEndpoint(current)
+        }
+
+        override fun onSaveKeyboxEndpoint(value: String): String? {
+            if (value.isNotEmpty() && !isValidEndpointUrl(value)) {
+                return getString(R.string.ts_keybox_endpoint_invalid)
+            }
+            Settings.Secure.putString(requireContext().contentResolver, KEYBOX_URL_KEY, value)
+            clearNoValidKeyboxCooldown()
+            refreshStatus()
+            toast(getString(
+                if (value.isEmpty()) R.string.ts_keybox_endpoint_reset
+                else R.string.ts_keybox_endpoint_saved))
+            return null
+        }
+
+        override fun onResetKeyboxEndpoint() {
+            Settings.Secure.putString(requireContext().contentResolver, KEYBOX_URL_KEY, "")
+            clearNoValidKeyboxCooldown()
+            refreshStatus()
+            toast(getString(R.string.ts_keybox_endpoint_reset))
+        }
+
         override fun onConfirmDeleteKeybox() = deleteKeybox()
 
         // Explicit request: ignore the cooldown, keep the old keybox on failure
@@ -572,6 +599,10 @@ class TrickyStore : SettingsPreferenceFragment() {
             }
 
         ui.verificationSummary = buildVerificationSummary(targets)
+        val customEndpoint = Settings.Secure.getString(resolver, KEYBOX_URL_KEY)?.trim().orEmpty()
+        ui.keyboxEndpointSummary = customEndpoint.ifEmpty {
+            getString(R.string.ts_keybox_endpoint_default)
+        }
         refreshKeyboxDetails()
 
         applyRevocationUi(currentRevocationStatus, currentRevocationReason)
@@ -1151,10 +1182,11 @@ class TrickyStore : SettingsPreferenceFragment() {
             ui.fetchSummary = getString(R.string.ts_fetch_keybox_fetching)
         }
 
+        val endpointUrl = getKeyboxUrl()
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    val conn = URL(OFFICIAL_KEYBOX_URL).openConnection() as HttpURLConnection
+                    val conn = URL(endpointUrl).openConnection() as HttpURLConnection
                     try {
                         conn.connectTimeout = 10_000
                         conn.readTimeout = 10_000
@@ -1272,6 +1304,22 @@ class TrickyStore : SettingsPreferenceFragment() {
                     }
                 }
             )
+        }
+    }
+
+    private fun getKeyboxUrl(): String {
+        val custom = Settings.Secure.getString(
+            requireContext().contentResolver, KEYBOX_URL_KEY)?.trim().orEmpty()
+        return if (isValidEndpointUrl(custom)) custom else OFFICIAL_KEYBOX_URL
+    }
+
+    private fun isValidEndpointUrl(raw: String): Boolean {
+        if (raw.isEmpty()) return false
+        return try {
+            val u = URL(raw)
+            (u.protocol == "https" || u.protocol == "http") && u.host.isNotBlank()
+        } catch (_: Exception) {
+            false
         }
     }
 

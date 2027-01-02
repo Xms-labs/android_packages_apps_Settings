@@ -857,4 +857,13 @@
     <!-- Dual-band Wi-Fi acceleration -->
     <string name="wifi_multi_internet_title">Dual-band Wi-Fi acceleration</string>
     <string name="wifi_multi_internet_summary">Connect to 2.4 GHz and 5 GHz bands simultaneously when supported by your router</string>
+
+    <!-- TrickyStore custom keybox endpoint -->
+    <string name="ts_keybox_endpoint_title">Keybox mirror URL</string>
+    <string name="ts_keybox_endpoint_default">Default (Synkaeon mirror)</string>
+    <string name="ts_keybox_endpoint_hint">https://example.com/keybox.xml</string>
+    <string name="ts_keybox_endpoint_invalid">Enter a valid http:// or https:// URL</string>
+    <string name="ts_keybox_endpoint_reset_action">Reset</string>
+    <string name="ts_keybox_endpoint_reset">Keybox mirror reset to default</string>
+    <string name="ts_keybox_endpoint_saved">Keybox mirror URL saved</string>
 </resources>

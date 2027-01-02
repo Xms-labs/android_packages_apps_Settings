@@ -41,6 +41,7 @@ internal sealed interface TsDialog {
     object ChainInvalid : TsDialog
     class ExpiringSoon(val expiry: String) : TsDialog
     class PatchDate(val current: String) : TsDialog
+    class KeyboxEndpoint(val current: String) : TsDialog
     object WipePlayStore : TsDialog
 }
 
@@ -69,6 +70,7 @@ internal class TsUiState {
     var details by mutableStateOf<KeyboxDetails.Result?>(null)
 
     var verificationSummary by mutableStateOf("")
+    var keyboxEndpointSummary by mutableStateOf("")
     var patchSummary by mutableStateOf("")
     var patchStale by mutableStateOf(false)
 
@@ -100,6 +102,9 @@ internal interface TsActions {
     fun onKeyboxAlertsChange(enabled: Boolean)
     fun onImportTargets()
     fun onEditPatch()
+    fun onEditKeyboxEndpoint()
+    fun onSaveKeyboxEndpoint(value: String): String?
+    fun onResetKeyboxEndpoint()
 
     /** The user confirmed deleting the installed keybox. */
     fun onConfirmDeleteKeybox()
@@ -315,6 +320,15 @@ internal fun TrickyStoreContent(state: TsUiState, actions: TsActions) {
                             chip = state.verificationSummary,
                         )
                     }
+                    if (!state.rkpEnabled) {
+                        item {
+                            ExpressiveNavRow(
+                                title = stringResource(R.string.ts_keybox_endpoint_title),
+                                summary = state.keyboxEndpointSummary,
+                                onClick = actions::onEditKeyboxEndpoint,
+                            )
+                        }
+                    }
                     item {
                         ExpressiveNavRow(
                             title = stringResource(R.string.ts_security_patch),
@@ -460,6 +474,12 @@ private fun TsDialogs(state: TsUiState, actions: TsActions) {
             onDelete = actions::onDeletePatch,
             onDismiss = dismiss,
         )
+        is TsDialog.KeyboxEndpoint -> TsKeyboxEndpointDialog(
+            current = dialog.current,
+            onSave = actions::onSaveKeyboxEndpoint,
+            onReset = actions::onResetKeyboxEndpoint,
+            onDismiss = dismiss,
+        )
         TsDialog.WipePlayStore -> {
             // Cancel and tap-outside both mean "don't wipe".
             val decline = { dismiss(); actions.onWipePlayStore(false) }
@@ -580,6 +600,55 @@ private fun TsPatchDateDialog(
                     onClick = { onDelete(); onDismiss() },
                     enabled = current.isNotEmpty(),
                 ) { Text(stringResource(R.string.action_delete)) }
+                ExpressiveTextButton(onClick = onDismiss) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            }
+        },
+    )
+}
+
+@Composable
+private fun TsKeyboxEndpointDialog(
+    current: String,
+    onSave: (String) -> String?,
+    onReset: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var text by remember { mutableStateOf(current) }
+    var error by remember { mutableStateOf<String?>(null) }
+    ExpressiveDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = stringResource(R.string.ts_keybox_endpoint_title),
+                style = MaterialTheme.typography.headlineSmall,
+            )
+        },
+        text = {
+            ExpressiveTextField(
+                value = text,
+                onValueChange = { text = it; error = null },
+                placeholder = stringResource(R.string.ts_keybox_endpoint_hint),
+                singleLine = false,
+                minLines = 2,
+                maxLines = 4,
+                isError = error != null,
+                supportingText = error ?: stringResource(R.string.ts_keybox_endpoint_default),
+            )
+        },
+        confirmButton = {
+            ExpressiveTextButton(onClick = {
+                val result = onSave(text.trim())
+                if (result == null) onDismiss() else error = result
+            }) { Text(stringResource(android.R.string.ok)) }
+        },
+        dismissButton = {
+            Row {
+                ExpressiveTextButton(
+                    onClick = { onReset(); onDismiss() },
+                    enabled = current.isNotEmpty(),
+                ) { Text(stringResource(R.string.ts_keybox_endpoint_reset_action)) }
                 ExpressiveTextButton(onClick = onDismiss) {
                     Text(stringResource(android.R.string.cancel))
                 }
